@@ -94,7 +94,7 @@ test('skill-curator：注册完 skill-library-* 之后才发布就绪标记（�
 test('就绪标记名与 preset-guard 的 inject 共用同一常量（防止两处各写一个字面量而漂移）', () => {
   const src = readFileSync(join(ROOT, 'src/skill-tools.js'), 'utf8')
   // 字面量硬编码：preset-guard 是**另一个模块实例**（preset 行按
-  // 'dsh-skill-curator/preset-guard' 子路径解析，主入口按 'dsh-skill-curator' 解析），
+  // '@runfa.li/dsh-skill-curator/preset-guard' 子路径解析，主入口按 '@runfa.li/dsh-skill-curator' 解析），
   // 两者共享同一份 skill-tools.js 模块实例的前提是解析到同一 realpath。
   // 名字一旦被静默改动，跨实例契约就断了——所以这里钉死字面量。
   assert.ok(
@@ -177,7 +177,7 @@ test('cordis.patch.yml：声明了评审 preset 行并指向本包 preset-guard'
     new RegExp(`^\\s*id:\\s*${REVIEW_AGENT_PRESET}\\s*$`, 'm').test(patch),
     `preset 的 config.id 必须**恰好**等于 REVIEW_AGENT_PRESET（${REVIEW_AGENT_PRESET}）——两者不一致则评审起不来`
   )
-  assert.ok(patch.includes("'dsh-skill-curator/preset-guard'"), 'preset 内必须挂本包的 preset-guard 子路径')
+  assert.ok(patch.includes("'@runfa.li/dsh-skill-curator/preset-guard'"), 'preset 内必须挂本包的 preset-guard 子路径')
 })
 
 test('cordis.patch.yml：preset 行排官方之后（不抢默认选择位）', () => {

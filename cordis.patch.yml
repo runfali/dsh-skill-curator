@@ -2,8 +2,9 @@
 #
 # 安装（标准 bundle 插件，不改 dsh 源码；安装/卸载后重启 dsh 生效）：
 #   dsh plugin --profile web add ./dsh-skill-curator
+#   （npm 安装名 = @runfa.li/dsh-skill-curator；行 id 仍是 skill-curator）
 # 卸载：
-#   dsh plugin --profile web remove dsh-skill-curator
+#   dsh plugin --profile web remove @runfa.li/dsh-skill-curator
 #
 # 功能：
 #   1. 每 N 轮对话（默认 3）后，后台起一个评审子代理阅读会话历史，
@@ -25,7 +26,7 @@
 
 - insert:
     - id: skill-curator
-      name: 'dsh-skill-curator'
+      name: '@runfa.li/dsh-skill-curator'
       config:
         skillsRoot: ""
 
@@ -52,4 +53,4 @@
         order: 99
         plugins:
           - id: preset-guard
-            name: 'dsh-skill-curator/preset-guard'
+            name: '@runfa.li/dsh-skill-curator/preset-guard'

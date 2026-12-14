@@ -43,8 +43,11 @@ Behavioral parity matrix: [docs/COMPARISON.md](docs/COMPARISON.md).
 ## Install
 
 ```bash
-cd /path/to/dsh-skill-curator
-dsh plugin --profile web add ./
+# published from this repo by GitHub Actions (scoped name; the unscoped name on npm belongs to another project)
+npm install @runfa.li/dsh-skill-curator
+
+# or install straight from a checkout
+dsh plugin --profile web add /path/to/dsh-skill-curator
 # restart dsh, then open: Settings → Plugins tab → "Skill Curator" card
 ```
 

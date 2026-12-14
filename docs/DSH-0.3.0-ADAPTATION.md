@@ -59,3 +59,10 @@ npm test                                                  # 222 绿 / 0 跳过
 - 未重启桌面宿主做活体验收（重启是红线）；判定闸 + 夹具全绿为当前最强证据。
 - `plugin_manager` 的 list 里无 skill-curator 行（宿主内置行清单），不能拿 fiberPhase 作判据；以后用组合树 / 工具表探针验收。
 - `agent/created` 发射点未源码定位（见第二节），靠既有补注册回填机制兜底。
+## 七、npm 独立版本与自动发布（2026-12-14）
+
+- **npm 上的 `dsh-skill-curator` 属另一项目**（owner `charles-fin-leo-mc`，最新 0.10.2），本仓无法发同名包 ⇒ 包名改为 `@runfa.li/dsh-skill-curator`（作用域由 runfa.li 持有），与 `@runfa.li/dsh-fact-memory` 同一模式。
+- **版本分轨**：`package.json` 走插件自己的稳定 semver，本轮 `0.4.0`；git tag `v0.3.0-rc.1` 仍只标「已适配的宿主版本」。带预发布后缀的版本会被 npm 默认发到 `next` 标签，因此 CI 先拒绝非稳定 semver。
+- **自动发布**：`.github/workflows/publish.yml` 在 push 到 `main` 时跑 `npm install` + `npm test`，再用 registry 的 `GET /<encoded-name>/<version>` 判据——200 即跳过，否则 `npm publish`（`publishConfig.access=public`，默认 `latest`）。NPM_TOKEN 走仓库 secret。
+- **联动的三处名字**：`cordis.patch.yml` 行的 `name`、桌面 profile 的依赖键与 `dsh.profile.bundles` 行、client bundle id（`lib/client.js` 的 `id`，测试断言「bundle id == 包名」）。行 id `skill-curator` 与设置命名空间不变。
+- **生效面**：profile 改名后需 `pnpm install` 重建链接，并由用户重启桌面宿主才重新加载插件。

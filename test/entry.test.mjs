@@ -43,8 +43,12 @@ ok('宿主入口真实 import 成功（apply / name / inject / Config 面齐备�
 // 2. 声明面：版本号、exports、bundle 挂载三面、client 半
 // ---------------------------------------------------------------------------
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
+// 本轮真机/闸验证过的宿主版本；peer 区间必须覆盖它（tag 也用这个号）。
+const HOST_VERIFIED = '0.3.0-rc.1'
 assert.equal(typeof pkg.version, 'string', 'package.json 缺 version')
-assert.equal(pkg.version, '0.3.0-rc.1', '版本号必须跟宿主发布号（家族惯例）')
+// npm 版本与宿主兼容号自 0.4.0 起分轨：tag 仍标宿主兼容版本，
+// package.json 走插件自己的**稳定** semver——带预发布后缀时 npm 默认发到 next 标签。
+assert.match(pkg.version, /^\d+\.\d+\.\d+$/, 'package.json version 必须是稳定 semver（无预发布后缀）')
 assert.equal(pkg.type, 'module', '必须是 ESM 包')
 assert.equal(pkg.exports['.'], './src/index.js', 'exports["."] 必须指向宿主入口')
 assert.equal(pkg.exports['./client'], './lib/client.js', 'exports["./client"] 必须指向 client bundle')
@@ -251,14 +255,14 @@ assert.equal(pkg.dependencies, undefined, 'runtime dependencies 必须为空（d
 for (const dep of PEER) {
   const spec = (pkg.peerDependencies || {})[dep]
   assert.equal(typeof spec, 'string', dep + ' 必须在 peerDependencies 里声明')
-  assert.ok(satisfies(pkg.version, spec), dep + ' 的 peer 区间必须覆盖当前版本 ' + pkg.version + '（区间=' + spec + '）')
+  assert.ok(satisfies(HOST_VERIFIED, spec), dep + ' 的 peer 区间必须覆盖已验证宿主 ' + HOST_VERIFIED + '（区间=' + spec + '）')
   assert.equal(typeof (pkg.devDependencies || {})[dep], 'string', dep + ' 需要 devDependencies 副本供本地测试解析')
   // 兼容闸（dsh-app-boot 的 evaluatePluginCompatibility）**只**遍历 peerDependencies 里
   // @deepseek-ai/dsh* 的条目，**从不读 dsh.engines.dsh**（全树 grep 零消费者）。
   // 因此 peer 才是决定插件生死的声明；engines 只影响 pnpm 安装期。两者必须逐字一致。
   assert.equal(spec, pkg.dsh.engines.dsh, dep + ' 的 peer 区间必须与 dsh.engines.dsh 逐字一致（闸只认 peer）')
 }
-ok('4 个 @deepseek-ai/dsh-* 依赖面 = peer（区间覆盖 ' + pkg.version + '，且与 engines 逐字一致）+ dev 副本，runtime dependencies 为空')
+ok('4 个 @deepseek-ai/dsh-* 依赖面 = peer（区间覆盖 ' + HOST_VERIFIED + '，且与 engines 逐字一致）+ dev 副本，runtime dependencies 为空')
 
 // ---------------------------------------------------------------------------
 // 4. 宿主服务名真实存在（顶层 inject 写错名 = 插件永远 pending，且完全静默）

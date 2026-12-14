@@ -126,7 +126,7 @@ const ctxStub = {
 
 // ---- 加载 bundle（沙箱）----
 const bundleSource = readFileSync(new URL('../lib/client.js', import.meta.url), 'utf8')
-assert.match(bundleSource, /id: "dsh-skill-curator"/, 'bundle id equals package name')
+assert.match(bundleSource, /id: "@runfa\.li\/dsh-skill-curator"/, 'bundle id equals package name')
 const sandboxRequire = (name) => {
   if (name === 'react') return reactStub
   if (name === 'react/jsx-runtime') return jsxStub

@@ -45,8 +45,11 @@
 ## 安装
 
 ```bash
-cd /path/to/dsh-skill-curator
-dsh plugin --profile web add ./
+# 由本仓 GitHub Actions 自动发布（作用域名；npm 上无作用域的同名包属于另一个项目）
+npm install @runfa.li/dsh-skill-curator
+
+# 或直接从检出目录安装
+dsh plugin --profile web add /path/to/dsh-skill-curator
 # 重启 dsh，然后在 设置 → 插件 页签 → 「技能策展（Skill Curator）」卡片 里启用
 ```
 

@@ -1,0 +1,49 @@
+name: publish-npm
+
+# Publishes on every push to main, but only when package.json carries a stable
+# version npm does not have yet - re-publishing an existing version is a hard
+# 409, so the version number in the commit is the release trigger.
+#
+# The git tag v<host-version> marks which DSH host the release was verified
+# against; the npm version advances independently (0.4.0, 0.4.1, ...) and MUST be
+# a stable semver - a prerelease version makes npm default to the `next` tag.
+on:
+  push:
+    branches: [main]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+      - name: Refuse a prerelease npm version
+        run: |
+          node -e "const v=require('./package.json').version; if(!/^\\d+\\.\\d+\\.\\d+$/.test(v)){console.error('version '+v+' is not stable semver; npm would publish it to the next tag'); process.exit(1)}"
+      - run: npm install --no-package-lock --no-audit --no-fund
+      - run: npm test
+      - name: Show which account the token belongs to
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm whoami
+      - name: Publish when the version is new
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          NAME=$(node -p "require('./package.json').name")
+          VERSION=$(node -p "require('./package.json').version")
+          URL_PATH=$(node -p "encodeURIComponent(require('./package.json').name)")
+          STATUS=$(curl -s -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/$URL_PATH/$VERSION")
+          echo "registry status for $NAME@$VERSION: $STATUS"
+          # The registry, not the npm CLI's exit code, decides: `npm view` exits 0
+          # for a missing version on some npm releases and silently skipped publishes.
+          if [ "$STATUS" = "200" ]; then
+            echo "$NAME@$VERSION already exists - skipping."
+            exit 0
+          fi
+          npm publish

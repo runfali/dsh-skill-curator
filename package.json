@@ -1,6 +1,6 @@
 {
-  "name": "dsh-skill-curator",
-  "version": "0.3.0-rc.1",
+  "name": "@runfa.li/dsh-skill-curator",
+  "version": "0.4.0",
   "description": "DeepSeek Harness 自动技能策展插件：后台评审子代理定期复盘对话，自主增删改 SKILL.md（先读后改 + 写前备份），让智能体在真实使用中持续自我进化，零侵入、不改 dsh 源码。Automatic skill curation for DeepSeek Harness — a background subagent reviews conversations periodically and creates/updates/merges/deletes SKILL.md files; zero-intrusion bundle plugin, no dsh source changes.",
   "type": "module",
   "main": "src/index.js",
@@ -19,11 +19,19 @@
     "docs/DSH-0.2.0-ADAPTATION.md",
     "docs/DSH-0.2.2-ADAPTATION.md",
     "docs/DSH-0.3.0-ADAPTATION.md",
+    "CHANGELOG.md",
     "README.md",
     "README.zh-CN.md",
     "LICENSE"
   ],
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://github.com/runfali/dsh-skill-curator#readme",
+  "bugs": {
+    "url": "https://github.com/runfali/dsh-skill-curator/issues"
+  },
   "keywords": [
     "dsh",
     "dsh-plugin",
