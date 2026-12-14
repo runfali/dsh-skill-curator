@@ -44,7 +44,7 @@ ok('宿主入口真实 import 成功（apply / name / inject / Config 面齐备�
 // ---------------------------------------------------------------------------
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 assert.equal(typeof pkg.version, 'string', 'package.json 缺 version')
-assert.equal(pkg.version, '0.2.2-rc.3', '版本号必须跟宿主发布号（家族惯例）')
+assert.equal(pkg.version, '0.3.0-rc.1', '版本号必须跟宿主发布号（家族惯例）')
 assert.equal(pkg.type, 'module', '必须是 ESM 包')
 assert.equal(pkg.exports['.'], './src/index.js', 'exports["."] 必须指向宿主入口')
 assert.equal(pkg.exports['./client'], './lib/client.js', 'exports["./client"] 必须指向 client bundle')
@@ -156,14 +156,22 @@ const TABLE = [
   ['0.2.2-rc.1', true],
   ['0.2.2', true],
   ['0.2.9', true],
+  // 0.3.0 适配轮（2026-12-14）：宿主实测 0.3.0-rc.1（四包 peer 须覆盖 0.3.0 预发布，
+  // schemastery 宿主已漂到 3.20.0）→ 追加 `>=0.3.0-alpha.0 <0.4.0` 段；旧六段区间
+  // 在严格模式下不覆盖 0.3.0-rc.1（无同元组预发布），在宿主闸 includePrerelease
+  // 下侥幸放行 0.3.0-rc.1、但拒 0.3.0 正式版，故新段为必需声明而非冗余。
+  ['0.3.0-alpha.0', true],
+  ['0.3.0-rc.1', true],
+  ['0.3.0', true],
+  ['0.3.9', true],
   ['0.1.8', false],
-  ['0.3.0', false],
+  ['0.4.0', false],
   ['0.0.1', false]
 ]
 for (const [version, expected] of TABLE) {
   assert.equal(satisfies(version, range), expected, 'engines 区间对 ' + version + ' 的判定应为 ' + expected + '（区间=' + range + '）')
 }
-ok('engines 判定表 ' + TABLE.length + ' 行逐行通过（含 0.1.5-rc.1 / 0.1.7-rc.2 / 0.2.0 / 0.2.1 / 0.2.2 覆盖，0.1.8 与 0.3.0 排除）')
+ok('engines 判定表 ' + TABLE.length + ' 行逐行通过（含 0.1.5-rc.1 / 0.1.7-rc.2 / 0.2.0 / 0.2.1 / 0.2.2 / 0.3.0 覆盖，0.1.8 与 0.4.0 排除）')
 
 // 反证：旧单区间不覆盖预发布 —— 这正是必须加析取的原因
 assert.equal(satisfies('0.1.5-rc.1', '>=0.1.2-alpha.3 <0.2.0'), false, '旧单区间本不应覆盖 0.1.5-rc.1，判定器写反了')
@@ -194,6 +202,17 @@ const OLD_FIVE_CLAUSE = OLD_FOUR_CLAUSE + ' || >=0.2.1-alpha.0 <0.3.0'
 assert.equal(satisfies('0.2.2-rc.1', OLD_FIVE_CLAUSE), false, '旧五段区间本不应覆盖 0.2.2-rc.1，判定器写反了')
 assert.equal(satisfies('0.2.2-rc.1', range), true, '新区间必须覆盖 0.2.2-rc.1')
 ok('反证：旧五段区间不覆盖 0.2.2-rc.1（故 0.2.2 段非冗余声明）')
+
+// 反证：0.3.0 适配轮——旧六段区间在**严格模式**下不覆盖 0.3.0-rc.1，故 0.3.0 段非冗余。
+// 同一条预发布可见性规则：前六段里带预发布的比较器元组最高到 0.2.2，
+// 而 0.3.0-rc.1 的元组是 0.3.0 → 无同元组预发布 → 严格模式判 false（pnpm 安装期会拒）；
+// 宿主闸 includePrerelease 下侥幸放行 0.3.0-rc.1，但对 0.3.0 正式版仍判 false。
+const OLD_SIX_CLAUSE = OLD_FIVE_CLAUSE + ' || >=0.2.2-alpha.0 <0.3.0'
+assert.equal(satisfies('0.3.0-rc.1', OLD_SIX_CLAUSE), false, '旧六段区间本不应覆盖 0.3.0-rc.1，判定器写反了')
+assert.equal(satisfies('0.3.0-rc.1', range), true, '新区间必须覆盖 0.3.0-rc.1')
+assert.equal(satisfies('0.3.0', OLD_SIX_CLAUSE), false, '旧六段区间本不应覆盖 0.3.0 正式版（宿主闸模式下同样拒）')
+assert.equal(satisfies('0.3.0', range), true, '新区间必须覆盖 0.3.0 正式版')
+ok('反证：旧六段区间不覆盖 0.3.0-rc.1 / 0.3.0（故 0.3.0 段非冗余声明）')
 
 // 交叉验证：同一判定表与宿主真实 semver 逐行一致（宿主不可解析则显式跳过，不假绿）
 // 解析路径按实测顺序（本仓 pnpm 布局）：semver 是 @deepseek-ai/dsh 的依赖，落点是
@@ -244,7 +263,7 @@ ok('4 个 @deepseek-ai/dsh-* 依赖面 = peer（区间覆盖 ' + pkg.version + '
 // ---------------------------------------------------------------------------
 // 4. 宿主服务名真实存在（顶层 inject 写错名 = 插件永远 pending，且完全静默）
 // ---------------------------------------------------------------------------
-// 宿主包从 devDependencies 解析（真实 0.2.2-rc.1 夹具），不再写死 Linux 绝对路径——
+// 宿主包从 devDependencies 解析（真实 0.3.0-rc.1 夹具），不再写死 Linux 绝对路径——
 // 写死路径在 Windows 上永远不存在，这条守护此前一直「跳过」= 假绿（2026-11-06 修）。
 const serviceOwners = {
   settings: '@deepseek-ai/dsh-settings',

@@ -1,6 +1,7 @@
 /**
  * 反向对照：同一个真实拓扑下，**去掉就绪握手**（= 修复前的代码形态），
- * 必须复现真机那条报错 "names unknown global tools"。
+ * 必须复现真机那条报错 "names unknown inherited tools"（0.3.0 前措辞为
+ * "names unknown global tools"，见 dsh-tools/lib/index.js 错误串）。
  *
  * 为什么必须做：PASS 只证明「加了握手能过」，不证明「握手是过的原因」。
  * 没有这个反向对照，前面的 PASS 可能来自别的因素（拓扑、时序碰巧）。
@@ -91,7 +92,7 @@ await new Promise((r) => setTimeout(r, 700))
 console.log('=== event order ===')
 log.forEach((l, i) => console.log(`  ${i + 1}. ${l}`))
 
-const reproduced = typeof caught === 'string' && /names unknown global tools/.test(caught)
+const reproduced = typeof caught === 'string' && /names unknown (?:global|inherited) tools/.test(caught)
 console.log('\n=== verdict ===')
 console.log(`复现真机报错 : ${reproduced ? 'YES' : 'NO'}`)
 if (caught) console.log(`报错原文     : ${caught.slice(0, 200)}`)

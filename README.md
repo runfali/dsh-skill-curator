@@ -137,16 +137,16 @@ The review prompt carries a shape contract aimed squarely at "skills only ever g
 // package.json — machine-readable
 "engines": { "node": "^22.19.0 || >=24.0.0" },
 "peerDependencies": {          // the host runtime is the single source of truth; no bundled dsh-* copies
-  "@deepseek-ai/dsh-llm":      ">=0.1.2-alpha.3 <0.1.8 || >=0.1.5-alpha.1 <0.1.6 || >=0.1.7-alpha.0 <0.1.8 || >=0.2.0-alpha.0 <0.3.0 || >=0.2.1-alpha.0 <0.3.0 || >=0.2.2-alpha.0 <0.3.0",
+  "@deepseek-ai/dsh-llm":      ">=0.1.2-alpha.3 <0.1.8 || >=0.1.5-alpha.1 <0.1.6 || >=0.1.7-alpha.0 <0.1.8 || >=0.2.0-alpha.0 <0.3.0 || >=0.2.1-alpha.0 <0.3.0 || >=0.2.2-alpha.0 <0.3.0 || >=0.3.0-alpha.0 <0.4.0",
   "@deepseek-ai/dsh-settings": "…same…",
   "@deepseek-ai/dsh-subagent": "…same…",
   "@deepseek-ai/dsh-tools":    "…same…",
-  "@deepseek-ai/schemastery":  "~3.18.4 || ~3.19.0"   // .volatile() needs 3.18.4+; the 0.2.2 host ships 3.19.0
+  "@deepseek-ai/schemastery":  "~3.18.4 || ~3.19.0 || ~3.20.0"   // .volatile() needs 3.18.4+; the 0.3.0 host ships 3.20.0
 },
 "devDependencies": { …local copies of the four dsh-* packages + schemastery… }  // no @deepseek-ai/dsh umbrella: it drags the whole host tree in
 ```
 
-- **Verified host**: `@deepseek-ai/dsh-desktop-runtime 0.2.2-rc.1` (Node v24); 0.2.1-rc.2 was real-machine verified end to end (`/skill-refine`).
+- **Verified host**: `@deepseek-ai/dsh-desktop-runtime 0.3.0-rc.1` (Node v24); 0.2.1-rc.2 was real-machine verified end to end (`/skill-refine`).
 - **Why the disjunction is load-bearing**: npm semver only satisfies a prerelease from a range group that itself contains a prerelease with the same `[major,minor,patch]` tuple, so the plain `<0.2.0` group does **not** cover `0.1.5-rc.1` or `0.1.7-rc.2`, and the `0.2.0-alpha.0` group does **not** cover `0.2.1-rc.2` or `0.2.2-rc.1` (their tuples are newer). `test/entry.test.mjs` pins this with a decision table, a counter-proof (reverting to the older range turns red), and a cross-check against the host's real `semver.satisfies`.
 - **0.1.7 settings contract (what this adaptation was about)**: `settings.installSection` was removed from dsh-settings. The namespace **is** the cordis row id, `Config` must be exported from the plugin module, and every live-editable field must be `.volatile()` (the host's `_commitVolatile` rewrites the live reference in place, no fiber restart). The settings card therefore hangs off `configForms.get(ns)` and the `plugins.item` slot.
 - **No install scripts, no gyp/native deps**: the whole tree is plain ESM; `test/entry.test.mjs` guards this (no `install`/`postinstall`/`prepare`, no `optionalDependencies`, dependency scope limited to `@deepseek-ai/*`).
